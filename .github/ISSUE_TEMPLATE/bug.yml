@@ -1,0 +1,53 @@
+name: Bug report
+description: Something broke or behaved unexpectedly in Clowd Mobile.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. Remove QR codes, pairing links, tokens, addresses and private messages. [Report vulnerabilities privately](https://github.com/local-llm-net/clowd-mobile/blob/main/SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Include the pairing method and route type if relevant.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Clowd Mobile version or commit
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Device type and OS version
+      placeholder: Android 15, iOS 18 or Linux
+    validations:
+      required: true
+  - type: input
+    id: server
+    attributes:
+      label: Host software, version and model (if relevant)
+      placeholder: Clowd on Windows 11, Ministral 3 3B
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Confirmations
+      options:
+        - label: I searched existing issues and removed private data.
+          required: true

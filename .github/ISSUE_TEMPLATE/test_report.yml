@@ -1,0 +1,56 @@
+name: Test report
+description: Share how the companion worked on your device, including successful tests.
+title: "[Test report]: "
+labels: ["test-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use sample data. Omit pairing links, QR codes, tokens, addresses, personal content and device identifiers.
+  - type: input
+    id: version
+    attributes:
+      label: Clowd Mobile version or commit
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Device type and OS version
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: Host app, version or commit, OS and model
+    validations:
+      required: true
+  - type: dropdown
+    id: route
+    attributes:
+      label: Connection tested
+      multiple: true
+      options:
+        - Local network
+        - Tailscale IP
+        - Tailscale HTTPS
+        - Other or unknown
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Worked as documented
+        - Worked with workarounds
+        - Did not work
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you test?
+      description: List steps, observed results, any workarounds and skipped cases.
+    validations:
+      required: true

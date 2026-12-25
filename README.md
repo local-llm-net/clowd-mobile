@@ -88,6 +88,12 @@ greater than 1 are rejected with an "update the app" message. The app calls `GET
 (`Authorization: Bearer <token>`); it also accepts non-streaming replies. HTTP 401 asks you
 to re-pair, 503 means no model is loaded on the computer.
 
+## Contributing
+
+Start with [CONTRIBUTING.md](CONTRIBUTING.md). Pick a [good first issue](https://github.com/local-llm-net/clowd-mobile/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or browse [help wanted](https://github.com/local-llm-net/clowd-mobile/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22). Comment to claim a ticket before starting.
+
+Tried the app on your phone? [Share a device test report](https://github.com/local-llm-net/clowd-mobile/issues/new?template=test_report.yml), even if everything worked. Leave out QR codes, pairing links, tokens and private addresses.
+
 ## Build and run
 
 Requires Flutter 3.47+ (Dart 3.13).

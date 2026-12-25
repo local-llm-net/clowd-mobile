@@ -6,7 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/ui/widgets.dart';
 import '../chat/conversations_controller.dart';
 
-const kFeedbackUrl = 'https://github.com/local-llm-net/clowd/issues';
+const kFeedbackUrl =
+    'https://github.com/local-llm-net/clowd-mobile/issues/new/choose';
 
 final packageInfoProvider = FutureProvider<PackageInfo>(
   (ref) => PackageInfo.fromPlatform(),

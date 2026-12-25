@@ -1,0 +1,20 @@
+name: Question
+description: Ask a specific question about the companion.
+title: "[Question]: "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For broader discussion, use [Clowd Discussions](https://github.com/local-llm-net/clowd/discussions). Omit pairing links, QR codes, tokens, private addresses and personal content.
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Context
+      description: Include your platform and what you have tried.
