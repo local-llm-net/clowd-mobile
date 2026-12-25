@@ -1,13 +1,13 @@
 # Clowd Companion (Beta)
 
 Chat with the model running on **your own computer** from your phone. Clowd Companion
-talks to the [Clowd](../README.md) desktop app or a
+talks to the [Clowd](https://github.com/local-llm-net/clowd) desktop app or a
 [mullama](https://github.com/local-llm-net/mullama) server over your local network or
 [Tailscale](https://tailscale.com). The phone does no inference, and nothing goes through a
 cloud service.
 
 > **Beta.** The pairing format, storage layout and UI may still change. Please report bugs
-> and ideas at <https://github.com/local-llm-net/clowd/issues>.
+> and ideas at <https://github.com/local-llm-net/clowd-mobile/issues>.
 
 <p>
   <img src="docs/images/onboarding.png" width="24%" alt="Onboarding: what the app is, BETA badge, pairing options, a mullama server discovered on the network, Tailscale help">
@@ -93,7 +93,8 @@ to re-pair, 503 means no model is loaded on the computer.
 Requires Flutter 3.47+ (Dart 3.13).
 
 ```bash
-cd mobile
+git clone https://github.com/local-llm-net/clowd-mobile.git
+cd clowd-mobile
 flutter pub get
 flutter analyze
 flutter test
