@@ -10,11 +10,15 @@ class MessageTile extends StatelessWidget {
     required this.message,
     this.isLast = false,
     this.onRegenerate,
+    this.reading = false,
+    this.onRead,
   });
 
   final ChatMessage message;
   final bool isLast;
   final VoidCallback? onRegenerate;
+  final bool reading;
+  final VoidCallback? onRead;
 
   @override
   Widget build(BuildContext context) =>
@@ -117,6 +121,12 @@ class MessageTile extends StatelessWidget {
                           );
                       },
                     ),
+                  if (hasText && onRead != null)
+                    _Action(
+                      icon: reading ? Icons.stop : Icons.volume_up_outlined,
+                      tooltip: reading ? 'Stop reading' : 'Read aloud',
+                      onTap: onRead!,
+                    ),
                   if (isLast && onRegenerate != null)
                     _Action(
                       key: const Key('regenerate'),
@@ -136,12 +146,16 @@ class MessageTile extends StatelessWidget {
                         ),
                       ),
                     ),
-                  const Spacer(),
+                  const SizedBox(width: 4),
                   if (message.model != null)
-                    Text(
-                      message.model!,
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
+                    Expanded(
+                      child: Text(
+                        message.model!,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
+                        ),
                       ),
                     ),
                 ],

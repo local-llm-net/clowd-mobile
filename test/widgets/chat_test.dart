@@ -83,6 +83,36 @@ Future<void> pumpChat(
 }
 
 void main() {
+  testWidgets('model picker saves an approved desktop switch', (tester) async {
+    final server = FakeServer(models: ['qwen2.5-0.5b', 'ministral-3:3b']);
+    await pumpChat(tester, server: server);
+    await tester.tap(find.byKey(const Key('modelPicker')));
+    await pumpFor(tester);
+    await tester.tap(find.text('ministral-3:3b'));
+    await pumpFor(tester, 20);
+    expect(find.text('ministral-3:3b'), findsOneWidget);
+    expect(server.companionRequests.single, {
+      'action': 'switch',
+      'value': 'ministral-3:3b',
+    });
+  });
+
+  testWidgets('desktop results stay in review until inserted into a draft', (
+    tester,
+  ) async {
+    final server = FakeServer();
+    await pumpChat(tester, server: server);
+    await tester.tap(find.byTooltip('Windows companion'));
+    await pumpFor(tester);
+    await tester.tap(find.text('List connected tools'));
+    await pumpFor(tester, 20);
+    expect(find.text('Approved tools'), findsOneWidget);
+    await tester.tap(find.text('Insert into draft'));
+    await pumpFor(tester);
+    expect(find.textContaining('Reference material:'), findsOneWidget);
+    expect(server.requests, isEmpty);
+  });
+
   testWidgets('renders markdown, code blocks with copy, and actions', (
     tester,
   ) async {
@@ -147,6 +177,7 @@ void main() {
     expect(server.requests.single['messages'], [
       {'role': 'user', 'content': 'Say hi'},
     ]);
+    expect(server.requests.single['clowd_require_model'], true);
   });
 
   testWidgets('a rejected token shows a re-pair error with retry', (

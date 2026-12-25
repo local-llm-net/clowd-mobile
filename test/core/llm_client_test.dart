@@ -20,6 +20,43 @@ LlmClient streamingClientFor(MockClientStreamHandler handler) => LlmClient(
 const messages = [ChatMessagePayload('user', 'hi')];
 
 void main() {
+  test('companion sends an authenticated image to the paired host', () async {
+    final client = clientFor((r) async {
+      expect(r.url.toString(), '$base/v1/companion');
+      expect(r.headers['Authorization'], 'Bearer tok');
+      expect(jsonDecode(r.body), {
+        'action': 'vision',
+        'value': 'Colour?',
+        'image': 'AQID',
+      });
+      return http.Response('{"text":"Red"}', 200);
+    });
+    expect(
+      await client.companion('vision', 'Colour?', image: [1, 2, 3]),
+      'Red',
+    );
+  });
+
+  test('companion rejects empty images before upload', () async {
+    final client = clientFor((_) async => fail('unexpected upload'));
+    await expectLater(
+      client.companion('vision', '?', image: []),
+      throwsA(isA<ProtocolException>()),
+    );
+  });
+
+  test('an old host returns an actionable error without retrying', () async {
+    var calls = 0;
+    final client = clientFor((_) async {
+      calls++;
+      return http.Response('', 404);
+    });
+    await expectLater(
+      client.companion('switch', 'ministral-3:3b'),
+      throwsA(isA<ProtocolException>()),
+    );
+    expect(calls, 1);
+  });
   group('health', () {
     test('is unauthenticated and parses spec fields', () async {
       late http.Request seen;
@@ -38,6 +75,7 @@ void main() {
       expect(seen.url.toString(), '$base/health');
       expect(seen.headers.containsKey('Authorization'), isFalse);
       expect(health.kind, 'clowd');
+      expect(health.companion, isFalse);
       expect(health.version, '0.4.0');
       expect(health.modelLoaded, isTrue);
     });

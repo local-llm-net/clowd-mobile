@@ -1,9 +1,14 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_tts/flutter_tts.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api/api_exception.dart';
 import '../../core/ui/widgets.dart';
 import '../servers/servers_controller.dart';
+import '../servers/server_kind.dart';
+import 'companion.dart';
 import 'chat_controller.dart';
 import 'chat_models.dart';
 import 'conversations_controller.dart';
@@ -20,9 +25,56 @@ class ChatScreen extends ConsumerStatefulWidget {
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _input = TextEditingController();
   final _focus = FocusNode();
+  FlutterTts? _speech;
+  String? _reading;
+
+  Future<void> _read(ChatMessage message) async {
+    final speech = _speech ??= FlutterTts();
+    final stop = _reading == message.id;
+    try {
+      await speech.stop();
+      if (!mounted) return;
+      setState(() => _reading = stop ? null : message.id);
+      if (stop) return;
+      if (Platform.isAndroid) {
+        final voices = await speech.getVoices as List;
+        final voice = voices
+            .whereType<Map>()
+            .where(
+              (v) =>
+                  v['network_required'].toString() == '0' &&
+                  v['locale'].toString().startsWith(
+                    Platform.localeName.split('_').first,
+                  ),
+            )
+            .firstOrNull;
+        if (voice == null) throw StateError('Missing offline voice');
+        final selected = await speech.setVoice({
+          'name': voice['name'],
+          'locale': voice['locale'],
+        });
+        if (selected != 1) throw StateError('Voice unavailable');
+      }
+      await speech.awaitSpeakCompletion(true);
+      if (mounted && _reading == message.id) {
+        await speech.speak(message.content);
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Install a local speech voice for your language.'),
+          ),
+        );
+      }
+    } finally {
+      if (mounted && _reading == message.id) setState(() => _reading = null);
+    }
+  }
 
   @override
   void dispose() {
+    _speech?.stop();
     _input.dispose();
     _focus.dispose();
     super.dispose();
@@ -141,6 +193,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ],
         ),
         actions: [
+          if (server?.kind == ServerKind.clowd &&
+              status.health?.companion == true)
+            IconButton(
+              icon: const Icon(Icons.desktop_windows_outlined),
+              tooltip: 'Windows companion',
+              onPressed: session.streaming
+                  ? null
+                  : () async {
+                      final text = await desktopPanel(
+                        context,
+                        ref,
+                        conversation.serverId,
+                      );
+                      if (!mounted || text == null) return;
+                      _input.text =
+                          '${_input.text}\n\nReference material:\n$text\n';
+                      _focus.requestFocus();
+                    },
+            ),
           IconButton(
             key: const Key('chatSettings'),
             tooltip: 'Chat settings',
@@ -192,6 +263,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       return MessageTile(
                         key: ValueKey(message.id),
                         message: message,
+                        reading: _reading == message.id,
+                        onRead: Platform.isAndroid || Platform.isIOS
+                            ? () => _read(message)
+                            : null,
                         isLast:
                             index == lastAssistantIndex &&
                             index == messages.length - 1,
@@ -227,6 +302,11 @@ class _ModelBar extends ConsumerWidget {
         .read(serversProvider.notifier)
         .byId(conversation.serverId);
     final model = conversation.model ?? server?.lastModel;
+    final companion = ref.watch(
+      serverStatusProvider.select(
+        (s) => s[conversation.serverId]?.health?.companion == true,
+      ),
+    );
     final scheme = Theme.of(context).colorScheme;
     return Container(
       width: double.infinity,
@@ -255,9 +335,23 @@ class _ModelBar extends ConsumerWidget {
                       serverId: server.id,
                       selected: model,
                       onSelected: (m) async {
-                        await ref
-                            .read(conversationsProvider.notifier)
-                            .save(conversation.copyWith(model: m));
+                        if (server.kind == ServerKind.clowd &&
+                            companion &&
+                            m != 'clowd') {
+                          final result = await requestDesktop(
+                            context,
+                            ref,
+                            server.id,
+                            'switch',
+                            m,
+                          );
+                          if (result == null || !context.mounted) return;
+                        }
+                        final chats = ref.read(conversationsProvider.notifier);
+                        final current = chats.byId(conversation.id);
+                        if (current == null) return;
+                        await chats.save(current.copyWith(model: m));
+                        if (!context.mounted) return;
                         await ref
                             .read(serversProvider.notifier)
                             .rememberModel(server.id, m);

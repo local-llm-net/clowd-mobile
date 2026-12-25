@@ -23,6 +23,8 @@ dependencies:
   url_launcher: ^6.3.3
   flutter_markdown_plus: ^1.1.0
   markdown: ^7.4.0
+  flutter_tts: ^4.2.5
+  file_selector: ^1.1.0
 
 dev_dependencies:
   flutter_test:

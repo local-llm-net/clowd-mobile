@@ -34,6 +34,7 @@ class FakeServer {
   String requireToken;
   List<String> models;
   final requests = <Map<String, dynamic>>[];
+  final companionRequests = <Map<String, dynamic>>[];
   bool online = true;
 
   /// If set, chat requests wait for this before streaming.
@@ -47,6 +48,7 @@ class FakeServer {
         'status': 'ok',
         'kind': 'clowd',
         'version': '0.9.0-test',
+        'companion': 1,
         'model_loaded': true,
       });
     }
@@ -62,6 +64,11 @@ class FakeServer {
           for (final m in models) {'id': m, 'object': 'model'},
         ],
       });
+    }
+    if (path == '/v1/companion') {
+      final input = jsonDecode(await utf8.decodeStream(body));
+      companionRequests.add(input as Map<String, dynamic>);
+      return _json({'text': 'Approved ${input['action']}'});
     }
     if (path == '/v1/chat/completions') {
       requests.add(

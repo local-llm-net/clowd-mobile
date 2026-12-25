@@ -8,6 +8,7 @@ import '../../core/api/api_exception.dart';
 import '../../core/api/llm_client.dart';
 import '../../core/providers.dart';
 import '../servers/servers_controller.dart';
+import '../servers/server_kind.dart';
 import 'chat_models.dart';
 import 'context_window.dart';
 import 'conversations_controller.dart';
@@ -152,6 +153,8 @@ class ChatController extends Notifier<ChatSessionState> {
         _abort = Completer<void>();
         if (_stopRequested) _abort!.complete();
         final stream = client.streamChat(
+          requireModel:
+              conn.server.kind == ServerKind.clowd && model != 'clowd',
           model: model,
           messages: buildRequestMessages(
             systemPrompt: conversation.systemPrompt,

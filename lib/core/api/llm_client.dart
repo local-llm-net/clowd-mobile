@@ -16,6 +16,7 @@ class HealthInfo {
     this.version,
     this.modelLoaded,
     this.modelName,
+    this.companion = false,
   });
 
   final String? status;
@@ -27,11 +28,13 @@ class HealthInfo {
 
   /// Set when `model_loaded` carries a model name instead of a boolean.
   final String? modelName;
+  final bool companion;
 
   factory HealthInfo.fromJson(Map<String, dynamic> json) {
     String? str(String key) => json[key] is String ? json[key] as String : null;
     final loaded = json['model_loaded'];
     return HealthInfo(
+      companion: json['companion'] == 1,
       status: str('status'),
       kind: str('kind'),
       version: str('version'),
@@ -72,6 +75,42 @@ class LlmClient {
   final Duration requestTimeout;
 
   Uri _uri(String path) => Uri.parse('$baseUrl$path');
+
+  /// Actions are never retried: the PC may already have acted on a request.
+  Future<String> companion(
+    String action,
+    String value, {
+    List<int>? image,
+  }) async {
+    if (image != null && (image.isEmpty || image.length > 4 * 1024 * 1024)) {
+      throw const ProtocolException('Choose an image up to 4 MiB.');
+    }
+    final request = http.Request('POST', _uri('/v1/companion'))
+      ..followRedirects = false
+      ..headers.addAll({..._authHeaders, 'Content-Type': 'application/json'})
+      ..body = jsonEncode({
+        'action': action,
+        'value': value,
+        if (image != null) 'image': base64Encode(image),
+      });
+    final response = await _guard(
+      () => httpClient
+          .send(request)
+          .then(http.Response.fromStream)
+          .timeout(Duration(minutes: action == 'vision' ? 10 : 3)),
+    );
+    if (response.statusCode == 404) {
+      throw const ProtocolException(
+        'Update Clowd on Windows and enable Remote access.',
+      );
+    }
+    _throwForStatus(response.statusCode, response.body);
+    final text = _decodeObject(response.body)?['text'];
+    if (text is! String) {
+      throw const ProtocolException('Unexpected companion response.');
+    }
+    return text;
+  }
 
   Map<String, String> get _authHeaders => {
     'Authorization': 'Bearer $token',
@@ -128,6 +167,7 @@ class LlmClient {
     required String model,
     required List<ChatMessagePayload> messages,
     double? temperature,
+    bool requireModel = false,
     Future<void>? abortTrigger,
   }) async* {
     final request = http.AbortableRequest(
@@ -142,6 +182,7 @@ class LlmClient {
     });
     request.body = jsonEncode({
       'model': model,
+      if (requireModel) 'clowd_require_model': true,
       'messages': [for (final m in messages) m.toJson()],
       'stream': true,
       'temperature': ?temperature,

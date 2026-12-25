@@ -144,9 +144,21 @@ State is managed with Riverpod.
   looks for servers. Discovery uses the system Bonjour API (no multicast entitlement needed).
 - Bundle id / application id: `net.localllm.companion`.
 
+## Windows companion preview
+
+<img src="docs/images/companion.png" width="300" alt="Windows companion menu in the Flutter chat screen, shown with sample server data">
+
+Use a [compatible Clowd desktop build](https://github.com/local-llm-net/clowd/tree/feat/ministral-companion) with Remote access enabled. In chat, pick an installed model (including Ministral 3) to request a switch for everyone using the PC. Pick `clowd` to follow the current model. Tap the monitor icon for:
+
+- Document search with up to five excerpts, connected tool descriptions and MCP Registry search. **Run a connected tool** accepts a registered name and JSON arguments, for example `calculator` with `{"expression":"2+2"}`. Check plugin side effects and arguments on the PC before approving.
+- One image question (JPEG, PNG or WebP up to 4 MiB). Load a vision model first and choose its matching projector when prompted on Windows. The image is processed in memory.
+- Public page text, links and local summaries, browser searches, Windows app shortcuts and window switching by exact title.
+
+Approve each action on the computer. Review results and choose **Insert into draft** to ask a follow-up. Read replies aloud with the speaker button on Android or iOS. Android requires an offline voice for the phone language. Prefer Tailscale when sharing private content.
+
 ## Known limitations
 
-- Beta: no message editing, attachments, images or voice yet.
+- Desktop actions use `POST /v1/companion`. Older servers and mullama support ordinary chat. Folder imports, file moves and plugin installation remain desktop tasks.
 - Only chat completions are used; reasoning/"thinking" output that servers send outside
   `content` is not shown.
 - History is per device and not synced or encrypted at rest beyond the OS app sandbox.
