@@ -81,23 +81,32 @@ class LlmClient {
     String action,
     String value, {
     List<int>? image,
+    Future<void>? abortTrigger,
   }) async {
     if (image != null && (image.isEmpty || image.length > 4 * 1024 * 1024)) {
       throw const ProtocolException('Choose an image up to 4 MiB.');
     }
-    final request = http.Request('POST', _uri('/v1/companion'))
-      ..followRedirects = false
-      ..headers.addAll({..._authHeaders, 'Content-Type': 'application/json'})
-      ..body = jsonEncode({
-        'action': action,
-        'value': value,
-        if (image != null) 'image': base64Encode(image),
-      });
+    final request =
+        http.AbortableRequest(
+            'POST',
+            _uri('/v1/companion'),
+            abortTrigger: abortTrigger,
+          )
+          ..followRedirects = false
+          ..headers.addAll({
+            ..._authHeaders,
+            'Content-Type': 'application/json',
+          })
+          ..body = jsonEncode({
+            'action': action,
+            'value': value,
+            if (image != null) 'image': base64Encode(image),
+          });
     final response = await _guard(
       () => httpClient
           .send(request)
           .then(http.Response.fromStream)
-          .timeout(Duration(minutes: action == 'vision' ? 10 : 3)),
+          .timeout(companionTimeout(action)),
     );
     if (response.statusCode == 404) {
       throw const ProtocolException(
@@ -116,6 +125,9 @@ class LlmClient {
     'Authorization': 'Bearer $token',
     'Accept': 'application/json',
   };
+
+  static Duration companionTimeout(String action) =>
+      Duration(minutes: action == 'vision' ? 60 : 3);
 
   /// Unauthenticated health check. Throws [ApiException].
   Future<HealthInfo> health({

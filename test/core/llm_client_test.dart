@@ -20,6 +20,10 @@ LlmClient streamingClientFor(MockClientStreamHandler handler) => LlmClient(
 const messages = [ChatMessagePayload('user', 'hi')];
 
 void main() {
+  test('slow CPU vision gets a longer wait than desktop commands', () {
+    expect(LlmClient.companionTimeout('vision'), const Duration(hours: 1));
+    expect(LlmClient.companionTimeout('switch'), const Duration(minutes: 3));
+  });
   test('companion sends an authenticated image to the paired host', () async {
     final client = clientFor((r) async {
       expect(r.url.toString(), '$base/v1/companion');

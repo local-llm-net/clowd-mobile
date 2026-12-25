@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:file_selector/file_selector.dart';
@@ -41,14 +42,23 @@ Future<String?> requestDesktop(
   List<int>? image,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
+  final abort = Completer<void>();
   final notice = messenger.showSnackBar(
     SnackBar(
       content: Text(
         action == 'vision'
-            ? 'Approve on the PC and choose a projector. Image analysis can take several minutes.'
+            ? 'Approve on the PC and choose a projector. Slow CPUs can take up to an hour. Stopping here may leave the PC working.'
             : 'Waiting for the PC. Approve the request in Clowd.',
       ),
-      duration: Duration(minutes: action == 'vision' ? 10 : 3),
+      duration: LlmClient.companionTimeout(action),
+      action: action == 'vision'
+          ? SnackBarAction(
+              label: 'Stop waiting',
+              onPressed: () {
+                if (!abort.isCompleted) abort.complete();
+              },
+            )
+          : null,
     ),
   );
   try {
@@ -56,14 +66,15 @@ Future<String?> requestDesktop(
     final conn = await ref
         .read(serverStatusProvider.notifier)
         .connect(serverId);
-    if (!context.mounted) return null;
-    return await LlmClient(
+    if (!context.mounted || abort.isCompleted) return null;
+    final result = await LlmClient(
       httpClient: http,
       baseUrl: conn.baseUrl,
       token: conn.token,
-    ).companion(action, value, image: image);
+    ).companion(action, value, image: image, abortTrigger: abort.future);
+    return abort.isCompleted ? null : result;
   } catch (e) {
-    if (context.mounted) {
+    if (context.mounted && !abort.isCompleted) {
       messenger.showSnackBar(
         SnackBar(
           content: Text(
@@ -76,7 +87,10 @@ Future<String?> requestDesktop(
     }
     return null;
   } finally {
-    if (messenger.mounted) notice.close();
+    if (!abort.isCompleted) {
+      abort.complete();
+      if (messenger.mounted) notice.close();
+    }
   }
 }
 

@@ -151,7 +151,7 @@ State is managed with Riverpod.
 Use a [compatible Clowd desktop build](https://github.com/local-llm-net/clowd/tree/feat/ministral-companion) with Remote access enabled. In chat, pick an installed model (including Ministral 3) to request a switch for everyone using the PC. Pick `clowd` to follow the current model. Tap the monitor icon for:
 
 - Document search with up to five excerpts, connected tool descriptions and MCP Registry search. **Run a connected tool** accepts a registered name and JSON arguments, for example `calculator` with `{"expression":"2+2"}`. Check plugin side effects and arguments on the PC before approving.
-- One image question (JPEG, PNG or WebP up to 4 MiB). Load a vision model first and choose its matching projector when prompted on Windows. The image is processed in memory.
+- One image question (JPEG, PNG or WebP up to 4 MiB). Load a vision model first and choose its matching projector when prompted on Windows. The image is processed in memory. The phone waits up to one hour for slow CPUs. **Stop waiting** disconnects the request; work on the PC may continue.
 - Public page text, links and local summaries, browser searches, Windows app shortcuts and window switching by exact title.
 
 Approve each action on the computer. Review results and choose **Insert into draft** to ask a follow-up. Read replies aloud with the speaker button on Android or iOS. Android requires an offline voice for the phone language. Prefer Tailscale when sharing private content.
