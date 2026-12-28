@@ -121,4 +121,16 @@ void main() {
     expect(titleFromMessage('a' * 100).length, 48);
     expect(titleFromMessage('   '), Conversation.untitled);
   });
+
+  test('titleFromMessage preserves exactly 48 visible characters', () {
+    final title = '${'a' * 47}🙂';
+    expect(titleFromMessage('  $title  '), title);
+  });
+
+  for (final cluster in ['🙂', '👨‍👩‍👧‍👦', 'e\u0301']) {
+    test('titleFromMessage keeps $cluster intact before the ellipsis', () {
+      final prefix = 'a' * 46;
+      expect(titleFromMessage('$prefix$cluster more'), '$prefix$cluster…');
+    });
+  }
 }
