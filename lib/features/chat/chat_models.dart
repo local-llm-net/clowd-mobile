@@ -1,3 +1,5 @@
+import 'package:characters/characters.dart';
+
 enum MessageRole { user, assistant }
 
 enum MessageStatus { done, streaming, error, stopped }
@@ -168,5 +170,7 @@ class Conversation {
 String titleFromMessage(String text) {
   final oneLine = text.trim().replaceAll(RegExp(r'\s+'), ' ');
   if (oneLine.isEmpty) return Conversation.untitled;
-  return oneLine.length <= 48 ? oneLine : '${oneLine.substring(0, 47)}…';
+  final prefix = oneLine.characters.take(48);
+  if (prefix.string == oneLine) return oneLine;
+  return '${prefix.skipLast(1)}…';
 }
