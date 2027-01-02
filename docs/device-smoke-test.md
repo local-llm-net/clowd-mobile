@@ -30,9 +30,10 @@ skipped in the report.
 | --- | --- | --- |
 | 2.1 | On the computer, show the pairing QR code and link: `mullama remote pair`, or Clowd **Settings → Remote access**. | A QR code and a `localllm://pair?...` link appear. Do not include either in the report. |
 | 2.2 | On the phone, open the app, tap **Scan QR code**, allow camera access if asked, and point at the QR code. | The scanner closes, the server is paired and appears under **Servers**; after probing it shows **Online**, its kind and version, and whether a model is loaded. |
-| 2.3 | Repeat pairing using **Paste pairing link**, pasting the link from step 2.1, then tap **Continue**. | The second server is added and reaches **Online**; no error about an unsupported version appears. |
-| 2.4 | Repeat with **Enter manually**: type the base URL, the token, and a synthetic name such as `desk-test`, then tap **Continue**. | The server is added with the name `desk-test` and reaches **Online**. A discovered server in the list may also be paired this way with its token. |
-| 2.5 | Try a deliberately wrong token or an unreachable URL. | Pairing does not succeed as online; the server card shows an error or **Offline**, and you can retry or remove it. |
+| 2.3 | Repeat pairing using **Paste pairing link**, pasting the link from step 2.1, then tap **Continue**. | The server from step 2.2 is updated in place: no second entry is added, its name stays the same and it reaches **Online**. No error about an unsupported version appears. |
+| 2.4 | On **Servers**, open the server options menu and choose **Remove**, so the next pairing makes a fresh entry (pairing a URL that is already saved keeps the old name). Then use **Enter manually**: type the base URL, the token, and a synthetic name such as `desk-test`, and tap **Continue**. | A new server is added with the name `desk-test` and reaches **Online**. A discovered server in the list may also be paired this way with its token. |
+| 2.5 | Use **Enter manually** with the same base URL and a deliberately wrong token. | A **Pairing failed** message says that the server rejected the token. Nothing is saved: no entry is added and `desk-test` still reaches **Online**. |
+| 2.6 | Use **Enter manually** with a URL that no server answers on. | **Server not reachable right now** appears and offers **Save anyway**. Cancelling saves nothing. **Save anyway** adds the server as **Offline**, and you can retry or remove it. |
 
 ## 3. Route changes: LAN to Tailscale and back
 
@@ -89,7 +90,7 @@ Route types tested (Local network / Tailscale IP / Tailscale HTTPS):
 Companion preview tested? (yes / no / not available):
 
 Checklist results (pass / fail / skipped):
-Pairing: QR / paste link / manual / bad token
+Pairing: QR / paste link / manual / bad token / unreachable
 Routes: LAN / Tailscale / back to LAN / offline recovery
 Chat: streaming / Stop / Retry or Regenerate / model picker
 Read aloud: start / stop / no voice
