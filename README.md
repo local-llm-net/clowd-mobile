@@ -96,6 +96,10 @@ Start with [CONTRIBUTING.md](CONTRIBUTING.md). Pick a [good first issue](https:/
 
 Tried the app on your phone? [Share a device test report](https://github.com/local-llm-net/clowd-mobile/issues/new?template=test_report.yml), even if everything worked. Leave out QR codes, pairing links, tokens and private addresses.
 
+Use the [device smoke test checklist](docs/device-smoke-test.md) to check pairing, ordinary
+chat, routing, read aloud and the Windows preview step by step, then share the result with
+the [device test report form](https://github.com/local-llm-net/clowd-mobile/issues/new?template=test_report.yml).
+
 ## Build and run
 
 Requires Flutter 3.47+ (Dart 3.13).
