@@ -36,7 +36,9 @@ Qwen2.5-0.5B-Instruct. The tokens were throwaways and the servers are gone.</sub
 - **Chat**: streaming replies with a stop button, regenerate/retry, Markdown with code blocks
   and a copy button, a model picker fed by `/v1/models` (remembered per server), and a system
   prompt and temperature per chat (default 0.7). The full conversation is sent, oldest turns
-  are trimmed when it gets very long.
+  are trimmed when it gets very long. New chat titles use up to 48 visible characters
+  from the first message, including the ellipsis when shortened. Emoji and accented
+  letters stay intact.
 - **History stays on the phone** (JSON files in the app's private storage). Clear it any time
   in Settings.
 - **Private by design**: the app talks only to servers you paired. No accounts, no analytics,
